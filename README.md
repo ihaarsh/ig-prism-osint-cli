@@ -38,7 +38,13 @@ Add your Apify token:
 ```env
 APIFY_TOKEN=apify_api_your_real_token_here
 ```
+creat the file name 
+config.yaml
+AND
+copy the content or code of 
+config.yaml.example 
 
+ 
 ## Run
 
 ```bash
