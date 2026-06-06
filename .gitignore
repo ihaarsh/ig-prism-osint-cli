@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+.env/
+
+# Secrets
+.env
+*.env
+config.yaml
+
+# Keep example config only
+!config.yaml.example
+!.env.example
+
+# Output / logs
+output/
+logs/
+*.log
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

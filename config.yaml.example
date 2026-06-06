@@ -1,0 +1,173 @@
+# IG Prism OSINT CLI v3
+# Provider API only. Do NOT add Instagram username/password here.
+
+api_provider: ${IG_DEFAULT_PROVIDER:-apify}
+api_key: ${APIFY_TOKEN:-YOUR_API_KEY}
+api_host: ${IG_API_HOST:-https://api.apify.com/v2}
+
+request:
+  timeout_seconds: 240
+  max_retries: 3
+  backoff_factor: 1.2
+  pool_connections: 10
+  pool_maxsize: 20
+  user_agent: IGPrismCLI/3.0
+
+output:
+  base_dir: output
+  autosave_csv: true
+  autosave_excel: false
+  max_table_rows: 20
+
+browser:
+  # On Kali/Linux, firefox works if installed. You can also use xdg-open.
+  command: firefox
+  search_engine: google
+
+apify:
+  clean: true
+  memory_mbytes: 1024
+  # Keep low while testing so you do not waste credits.
+  default_results_limit: 10
+
+  templates:
+    profile:
+      actor_id: apify/instagram-profile-scraper
+      variants:
+        - usernames: ["{target}"]
+        - username: "{target}"
+        - directUrls: ["{profile_url}"]
+        - urls: ["{profile_url}"]
+
+    media:
+      actor_id: apify/instagram-post-scraper
+      variants:
+        - username: ["{target}"]
+          resultsLimit: "{limit}"
+        - usernames: ["{target}"]
+          resultsLimit: "{limit}"
+        - directUrls: ["{profile_url}"]
+          resultsLimit: "{limit}"
+        - startUrls:
+            - url: "{profile_url}"
+          resultsLimit: "{limit}"
+
+    generic_media:
+      actor_id: apify/instagram-scraper
+      variants:
+        - directUrls: ["{profile_url}"]
+          resultsLimit: "{limit}"
+        - search: "{target}"
+          resultsLimit: "{limit}"
+
+    hashtag:
+      actor_id: apify/instagram-scraper
+      variants:
+        - directUrls: ["https://www.instagram.com/explore/tags/{tag}/"]
+          resultsLimit: "{limit}"
+        - search: "#{tag}"
+          resultsLimit: "{limit}"
+
+    search:
+      actor_id: apify/instagram-search-scraper
+      variants:
+        - search: "{query}"
+          resultsLimit: "{limit}"
+        - query: "{query}"
+          resultsLimit: "{limit}"
+
+    tagged:
+      actor_id: apify/instagram-tagged-scraper
+      variants:
+        - username: "{target}"
+          resultsLimit: "{limit}"
+        - usernames: ["{target}"]
+          resultsLimit: "{limit}"
+        - instagramUsernames: ["{target}"]
+          resultsLimit: "{limit}"
+        - directUrls: ["{profile_url}"]
+          resultsLimit: "{limit}"
+
+    comments:
+      actor_id: apify/instagram-comment-scraper
+      variants:
+        - directUrls: ["{query}"]
+          resultsLimit: "{limit}"
+        - urls: ["{query}"]
+          resultsLimit: "{limit}"
+        - startUrls:
+            - url: "{query}"
+          resultsLimit: "{limit}"
+
+    # This community actor may be paid/limited and can return zero rows for private/missing profiles.
+    # Test it manually in Apify Console before raising limits.
+    followers:
+      actor_id: scraping_solutions/instagram-scraper-followers-following-no-cookies
+      variants:
+        - Account: ["{target}"]
+          resultsLimit: "{limit}"
+          dataToScrape: Followers
+        - username: "{target}"
+          resultsLimit: "{limit}"
+          dataToScrape: Followers
+        - usernames: ["{target}"]
+          resultsLimit: "{limit}"
+          dataToScrape: Followers
+
+    followings:
+      actor_id: scraping_solutions/instagram-scraper-followers-following-no-cookies
+      variants:
+        - Account: ["{target}"]
+          resultsLimit: "{limit}"
+          dataToScrape: Following
+        - username: "{target}"
+          resultsLimit: "{limit}"
+          dataToScrape: Following
+        - usernames: ["{target}"]
+          resultsLimit: "{limit}"
+          dataToScrape: Following
+
+commands:
+  info: profile
+  userid: profile
+  biography: profile
+  followers_count: profile
+  followings_count: profile
+  profile_pic: profile
+  verified_status: profile
+
+  posts: media
+  photos: media
+  videos: media
+  reels: media
+  stories: media
+  highlights: media
+  albums: media
+  mediatype: media
+  captions: media
+  photodes: media
+  hashtags: media
+  mentions: media
+  keywords: media
+  likes: media
+  comments_preview: media
+  top_posts: media
+  engagement_rate: media
+
+  comments: comments
+  wcommented: comments
+
+  tagged: tagged
+  wtagged: tagged
+  tagged_users: tagged
+  tagged_posts: tagged
+
+  followers: followers
+  followings: followings
+  mutuals: followers
+  network_stats: profile
+
+  hashtag_search: hashtag
+  location_search: search
+  trending_music: search
+  trending_hashtags: search

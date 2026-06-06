@@ -1,0 +1,11 @@
+services:
+  ig-prism:
+    build: .
+    env_file:
+      - .env
+    volumes:
+      - ./output:/app/output
+      - ./logs:/app/logs
+      - ./config.yaml:/app/config.yaml:ro
+    stdin_open: true
+    tty: true
